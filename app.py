@@ -46,6 +46,7 @@ def predict(weather: WeatherInput):
     probability = model.predict_proba(features)
 
     return {
-        "rain_tomorrow": bool(prediction[0]),
-        "probability": round(probability[0][1] * 100, 2)
+        "classes": model.classes_.tolist(),
+        "prediction": int(prediction[0]),
+        "probability_raw": probability.tolist()
     }
