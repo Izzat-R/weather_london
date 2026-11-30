@@ -1,52 +1,73 @@
 from fastapi import FastAPI
-from fastapi.responses import HTMLResponse
-from pydantic import BaseModel
+import pandas as pd
 import joblib
+import requests
+
+from datetime import date, timedelta
 
 app = FastAPI()
 
-# Load trained model
 model = joblib.load("model.pkl")
-
-
-class WeatherInput(BaseModel):
-    temperature: float
-    humidity: float
-    pressure: float
-    windspeed: float
 
 
 @app.get("/")
 def home():
-    return HTMLResponse("""
-    <html>
-        <head>
-            <title>London Rain Predictor</title>
-        </head>
-        <body>
-            <h1>London Rain Predictor</h1>
-            <p>API is running.</p>
-            <p>Go to <a href="/docs">/docs</a> to test predictions.</p>
-        </body>
-    </html>
-    """)
-
-
-@app.post("/predict")
-def predict(weather: WeatherInput):
-
-    features = [[
-        weather.temperature,
-        weather.humidity,
-        weather.pressure,
-        weather.windspeed
-    ]]
-
-    prediction = model.predict(features)
-    probability = model.predict_proba(features)
 
     return {
-        "classes": model.classes_.tolist(),
-        "prediction": int(prediction[0]),
-        "probability_raw": probability.tolist()
+        "message": "Rain Prediction API"
+    }
+
+
+@app.get("/predict")
+def predict_tomorrow():
+
+    tomorrow = date.today() + timedelta(days=1)
+
+    url = (
+        "https://api.open-meteo.com/v1/forecast"
+        "?latitude=51.5072"
+        "&longitude=-0.1276"
+        "&daily="
+        "temperature_2m_max,"
+        "precipitation_probability_max,"
+        "wind_speed_10m_max"
+        "&timezone=Europe/London"
+        "&forecast_days=2"
+    )
+
+    forecast = requests.get(url).json()
+
+    temperature = forecast["daily"]["temperature_2m_max"][1]
+
+    windspeed = forecast["daily"]["wind_speed_10m_max"][1]
+
+    rain_yesterday = 0
+
+    humidity = 80
+
+    pressure = 1012
+
+    X = pd.DataFrame({
+        "temperature": [temperature],
+        "humidity": [humidity],
+        "pressure": [pressure],
+        "windspeed": [windspeed],
+        "rain_yesterday": [rain_yesterday]
+    })
+
+    prediction = int(
+        model.predict(X)[0]
+    )
+
+    probability = float(
+        model.predict_proba(X)[0][1]
+    )
+
+    return {
+        "date": str(tomorrow),
+        "temperature": temperature,
+        "windspeed": windspeed,
+        "prediction": prediction,
+        "chance_of_rain_percent":
+            round(probability * 100, 2)
     }
