@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+<title>London Rain Predictor</title>
+</head>
+
+<body>
+
+<h1>London Rain Predictor</h1>
+
+<input id="temp"
+placeholder="Temperature">
+
+<input id="humid"
+placeholder="Humidity">
+
+<input id="pressure"
+placeholder="Pressure">
+
+<input id="wind"
+placeholder="Wind Speed">
+
+<button onclick="predict()">
+
+Predict
+
+</button>
+
+<p id="result"></p>
+
+<script>
+
+async function predict() {
+
+const response =
+await fetch('/predict',{
+
+method:'POST',
+
+headers:{
+'Content-Type':
+'application/json'
+},
+
+body:JSON.stringify({
+
+temperature:
+Number(
+document.getElementById(
+'temp'
+).value
+),
+
+humidity:
+Number(
+document.getElementById(
+'humid'
+).value
+),
+
+pressure:
+Number(
+document.getElementById(
+'pressure'
+).value
+),
+
+windspeed:
+Number(
+document.getElementById(
+'wind'
+).value
+)
+
+})
+
+})
+
+const data =
+await response.json()
+
+document.getElementById(
+'result'
+).innerHTML =
+
+'Rain Probability: '
+
++ data.probability
+
++ '%'
+
+}
+
+</script>
+
+</body>
+
+</html>
