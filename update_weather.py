@@ -7,15 +7,18 @@ conn = psycopg2.connect(DATABASE_URL)
 cur = conn.cursor()
 
 url = (
-"https://archive-api.open-meteo.com/v1/archive"
-"?latitude=51.5072"
-"&longitude=-0.1276"
-"&daily=temperature_2m_mean,"
-"relative_humidity_2m_mean,"
-"pressure_msl_mean,"
-"wind_speed_10m_mean,"
-"rain_sum"
-"&timezone=Europe/London"
+    "https://archive-api.open-meteo.com/v1/archive"
+    "?latitude=51.5072"
+    "&longitude=-0.1276"
+    "&start_date=2025-01-01"
+    "&end_date=2025-12-31"
+    "&daily="
+    "temperature_2m_mean,"
+    "relative_humidity_2m_mean,"
+    "surface_pressure_mean,"
+    "wind_speed_10m_max,"
+    "precipitation_sum"
+    "&timezone=Europe/London"
 )
 
 response = requests.get(url)
